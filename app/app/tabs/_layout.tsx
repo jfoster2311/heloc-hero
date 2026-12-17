@@ -91,6 +91,15 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="home-fund"
+        options={{
+          title: 'Home fund',
+          tabBarIcon: ({ color, focused }) => (
+            <TabIcon name="cash" color={color} focused={focused} />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="calculator"
         options={{
           title: 'Calculator',
@@ -130,7 +139,7 @@ export default function TabsLayout() {
  * of the app follows for status.
  */
 function TabIcon({ name, color, focused }: {
-  name: 'home' | 'wallet' | 'calculator' | 'pie-chart' | 'book';
+  name: 'home' | 'wallet' | 'cash' | 'calculator' | 'pie-chart' | 'book';
   color: string;
   focused: boolean;
 }) {
