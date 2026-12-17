@@ -4,6 +4,7 @@ Project manifest for Claude Code. Read this first, every session. When in doubt,
 
 ## What this app is
 HELOC Hero is a React Native (Expo SDK 54) iOS app that helps homeowners pay off their mortgage years faster using the HELOC "cycling" strategy: use a HELOC to make large periodic principal payments ("dumps"), replenish with monthly surplus, repeat. Goal: a polished, App Store-ready, revenue-generating product. Pro tier unlocks live account syncing and automation.
+- Stack: React Native 0.81, Expo SDK 54, Expo Router 6, and TypeScript. The browser preview uses React Native Web; write React Native components, not Next.js/DOM/Tailwind code.
 - Expo slug: heloc-hero · Bundle ID: com.jfoster2311.helochwero
 - Supabase project: lpsqrjwlleewckucdlhz · Apple Team: R7C7442ZTG
 - Project root in repo: /workspaces/heloc-hero/app
@@ -21,15 +22,43 @@ Screens are Expo Router files under app/app/: tabs/, auth/, onboarding/, modals/
 supabase.ts reads keys from Constants.expoConfig.extra FIRST, then process.env. Keys live in app.json -> extra (anon key is public/safe). NOTE: empty strings in extra shadow the env fallback because ?? does not catch "".
 IMPORTANT: there is NO single Zustand appStore.ts on this branch. Do not import appStore or assume selectors like selectNetWorth/selectStreak. Adapt ported features to the modules that actually exist. Verify imports against real files before writing.
 
-## Design system — monochrome green (via lib/theme.ts)
-Use theme tokens, not hardcoded values — `lib/theme.ts` is the single source of truth and `lib/themeContext` (createThemedStyles/useTheme) is how screens read it. Do NOT hardcode hex or add a second palette file. Palette is monochrome green — NO red/amber/blue/purple. Negative numbers use muted grey (`gray500`), never red.
-Do not quote hexes from this file — they drift. Read the tokens. Contrast is measured, not eyeballed: every text pairing clears WCAG AA (4.5:1, or 3:1 for large text and UI boundaries) in BOTH palettes, verified in both light and dark.
-Three tokens exist because the obvious choice failed measurement, so prefer them:
-- `accentInk` for accent TEXT and icons. `mint600` is a FILL — as ink it is 2.62:1 on a white card.
-- `onAccent` for a label on a solid `mint600` fill. White there is 2.62:1 light / 2.02:1 dark.
-- `borderField` for an INPUT's boundary. `border` is 1.23:1 and a field's fill is 1.06:1, so nothing would delineate the control. Card borders and dividers keep the soft `border`/`borderSubtle` — those are decorative and exempt.
-`gray400` is decorative only (2.54:1): tab tint, switch thumbs, spinners, bar fills. Never text on a light surface.
-NO emojis in UI — use Ionicons sized/colored from theme.
+## Design system — premium personal finance (via lib/theme.ts)
+The target is calm, premium, and uncluttered: one clear idea per screen, plain-English copy, and a mobile-first layout. The visual direction is inspired by the supplied personal-finance reference.
+
+### Stack and styling
+- Build screens with React Native and Expo Router. Do not generate Next.js, DOM, or Tailwind code for this app.
+- `app/lib/theme.ts` is the single source of truth for colors, spacing, radii, and typography. Screens read it through `app/lib/themeContext` (`createThemedStyles` / `useTheme`).
+- Never hardcode colors, radii, or spacing in components, and do not add a second palette file. Keep raw palette values in theme tokens; component code uses semantic tokens.
+- The app currently has the previous green theme. This guide records the target direction only; update and contrast-check the theme tokens before applying the new palette to screens.
+
+### Palette
+- Dark mode: near-black navy background `#0B1020`, raised surfaces `#131A2E`, and hairline borders `rgba(255,255,255,0.08)`.
+- Light mode: off-white background `#F7F7F2`.
+- Primary accent: green `#2FBF71`; secondary accent: blue `#3B82F6`; soft gold `#C9A96E` is reserved for milestones.
+- Negative changes may use muted red `#E5484D`. Always include a sign and do not rely on color alone to convey meaning.
+- Use no more than one accent color in a component. Treat these values as palette targets, not permission to bypass semantic tokens or contrast checks.
+- Verify WCAG AA contrast in both themes: 4.5:1 for normal text and 3:1 for large text and UI boundaries. Where a target color fails for text or icons, use a measured semantic ink variant.
+
+### Typography and layout
+- Use a sans-serif UI font (Inter when available; otherwise the platform sans-serif). Do not add a font dependency without need.
+- Hero numbers use 40–56pt semibold type, tight tracking, and tabular numerals where supported. Labels are 12–13pt, muted, and sentence case; avoid all-caps headings.
+- Use 16–24pt screen padding, generous vertical spacing, and 16–20pt card radii. Prefer subtle surfaces and hairline borders over heavy shadows. Do not put gradients on text.
+- The home screen should lead with one hero number, then one line chart, then stacked cards. Use one primary action per insight.
+- Keep the bottom bar to 4–5 outline icons; show the active tab in the primary accent.
+
+### Components to prioritize
+1. Hero balance header with change since last month.
+2. Line-chart card with time-range chips.
+3. Goal progress card for the down-payment fund or projected mortgage payoff date.
+4. Account row with a logo circle, account name, and right-aligned balance.
+5. Insight card with one action button. Label payoff and savings claims as estimates, never guarantees.
+
+### Data visualization and motion
+- Line charts use a soft fill fading to transparent, no gridlines, and only a faint baseline. Put 1M, 3M, 1Y, and All range chips below the chart.
+- Show positive changes in green and negative changes with a sign and muted red; ensure labels remain legible without color.
+- Count-up number motion should take 300–600ms with ease-out. Cards may fade and rise about 8pt on entry; avoid bounce or flashy effects. Prefer React Native's existing animation tools over adding dependencies.
+
+NO emojis in UI — use Ionicons sized and colored from theme tokens.
 Quality bar: Apple HIG. Touch targets >=44pt, 8pt spacing, real loading/empty/error states, haptics on key interactions, safe-area correctness, smooth animations, accessibility labels.
 
 ## THE HONESTY RULE (critical — legal exposure)
